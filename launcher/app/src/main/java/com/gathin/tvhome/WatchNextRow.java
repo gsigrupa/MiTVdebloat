@@ -66,6 +66,8 @@ final class WatchNextRow {
     private final List<String> channelNames;
     private final String liveApp;
     private List<WatchNext.Item> channels = Collections.emptyList();
+    /** History (MediaWatchService) per app, for apps that publish no Continue watching of their own. */
+    private java.util.Map<String, List<WatchNext.Item>> history = Collections.emptyMap();
     private TextView title;
     /** Muted live picture of the focused channel card, on the backdrop; null when the layout has none. */
     private final android.media.tv.TvView preview;
@@ -128,10 +130,13 @@ final class WatchNextRow {
         io.execute(() -> {
             List<WatchNext.Item> items = WatchNext.load(activity, MAX_ITEMS);
             List<WatchNext.Item> live = LiveChannels.load(activity, channelNames, liveApp);
+            java.util.Map<String, List<WatchNext.Item>> own = new java.util.HashMap<>();
+            for (String app : History.apps(activity)) own.put(app, History.items(activity, app));
             activity.runOnUiThread(() -> {
                 if (gen != generation || activity.isDestroyed()) return;
                 all = items;
                 channels = live;
+                history = own;
                 shownPkg = "\u0000";
                 render();
             });
@@ -221,6 +226,11 @@ final class WatchNextRow {
             for (WatchNext.Item it : all) {
                 if (pkg.equals(it.pkg)) items.add(it);
                 if (items.size() >= MAX_PER_APP) break;
+            }
+            // Nothing from the app itself: what the launcher saw it play (YouTube publishes no Continue watching).
+            if (items.isEmpty() && history.containsKey(pkg)) {
+                List<WatchNext.Item> own = history.get(pkg);
+                items.addAll(own.subList(0, Math.min(MAX_PER_APP, own.size())));
             }
         }
         strip.removeAllViews();

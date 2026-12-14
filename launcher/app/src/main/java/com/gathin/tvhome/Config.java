@@ -252,6 +252,14 @@ final class Config {
         return logos;
     }
 
+    /** Apps whose playback the launcher records itself (config.json "history_apps"), YouTube by default. */
+    static List<String> historyApps(Context ctx) {
+        File dir = dir(ctx);
+        JSONObject json = read(dir != null ? new File(dir, FILE_NAME) : null);
+        List<String> def = Collections.singletonList("com.google.android.youtube.tv");
+        return json == null ? def : stringList(json, "history_apps", def);
+    }
+
     /** The dock app whose shelf shows those channels (config.json "live_tv_app"), Xiaomi's Live TV by default. */
     static String liveTvApp(Context ctx) {
         File dir = dir(ctx);
