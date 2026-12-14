@@ -62,18 +62,29 @@ public class HomeKeyService extends AccessibilityService {
             return true;
         }
         if (event.getKeyCode() != KeyEvent.KEYCODE_ALL_APPS) return false;
-        if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) {
-            Intent home = new Intent(Intent.ACTION_MAIN)
-                    .addCategory(Intent.CATEGORY_HOME)
-                    .setPackage(getPackageName())
-                    .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
-            startActivity(home);
-        }
+        if (event.getAction() == KeyEvent.ACTION_UP && !event.isCanceled()) goHome();
         return true;
     }
 
+    private void goHome() {
+        Intent home = new Intent(Intent.ACTION_MAIN)
+                .addCategory(Intent.CATEGORY_HOME)
+                .setPackage(getPackageName())
+                .addFlags(Intent.FLAG_ACTIVITY_NEW_TASK | Intent.FLAG_ACTIVITY_RESET_TASK_IF_NEEDED);
+        startActivity(home);
+    }
+
+    // Google TV starts its own launcher on HOME whatever the default Home is, and on Xiaomi firmware the
+    // HOME key is handled by the window manager before any accessibility key filter sees it. So watch for
+    // the stock launcher's window instead and replace it with this one. Only the package name is read.
+    private static final String STOCK_HOME = "com.google.android.apps.tv.launcherx";
+
     @Override
     public void onAccessibilityEvent(AccessibilityEvent event) {
+        if (event.getEventType() == AccessibilityEvent.TYPE_WINDOW_STATE_CHANGED
+                && event.getPackageName() != null && STOCK_HOME.contentEquals(event.getPackageName())) {
+            goHome();
+        }
     }
 
     @Override
