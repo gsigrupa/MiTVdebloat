@@ -144,6 +144,15 @@ final class WatchNextRow {
         render();
     }
 
+    /**
+     * Left and Right move card by card inside the row and stop at its ends. Android's own focus search skipped the
+     * last channel card for the Inputs pill up in the top bar (the row sits under the header in the view tree).
+     */
+    private boolean stepTo(int index) {
+        if (index >= 0 && index < strip.getChildCount()) strip.getChildAt(index).requestFocus();
+        return true;
+    }
+
     /** Focuses the first card; false when the row is empty or hidden. */
     boolean focusFirst() {
         if (block.getVisibility() != View.VISIBLE || strip.getChildCount() == 0) return false;
@@ -353,8 +362,9 @@ final class WatchNextRow {
                 onDown.run();
                 return true;
             }
-            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) return index == 0;
-            if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) return index == count - 1;
+            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                return stepTo(index + (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1));
+            }
             return false;
         });
         return box;
@@ -477,8 +487,9 @@ final class WatchNextRow {
                 onDown.run();
                 return true;
             }
-            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT) return index == 0;
-            if (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) return index == count - 1;
+            if (keyCode == KeyEvent.KEYCODE_DPAD_LEFT || keyCode == KeyEvent.KEYCODE_DPAD_RIGHT) {
+                return stepTo(index + (keyCode == KeyEvent.KEYCODE_DPAD_RIGHT ? 1 : -1));
+            }
             return false;
         });
         return card;
