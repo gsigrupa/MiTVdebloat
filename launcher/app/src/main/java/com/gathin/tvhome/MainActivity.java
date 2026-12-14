@@ -290,8 +290,24 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private void setUpWatchNext() {
         View block = findViewById(R.id.watchNextBlock);
         if (block == null) return;
-        watchNext = new WatchNextRow(this, block, findViewById(R.id.watchNextScroll),
-                findViewById(R.id.watchNextStrip), () -> focusTile(lastFocused % COLUMNS));
+        watchNext = new WatchNextRow(this, block, findViewById(R.id.heroTexts), findViewById(R.id.watchNextStrip),
+                findViewById(R.id.titleArt),
+                () -> focusTile(lastFocused % COLUMNS), this::dockTileGeometry, findViewById(R.id.livePreview));
+    }
+
+    /** The first dock tile's left edge in root coordinates, the tile size and the gap to the next tile; null before layout. */
+    private int[] dockTileGeometry() {
+        if (grid == null || grid.getLayoutManager() == null) return null;
+        View a = grid.getLayoutManager().findViewByPosition(0);
+        View b = grid.getLayoutManager().findViewByPosition(1);
+        View ca = a != null ? a.findViewById(R.id.card) : null;
+        View cb = b != null ? b.findViewById(R.id.card) : null;
+        if (ca == null || cb == null || ca.getWidth() == 0) return null;
+        Rect ra = new Rect(0, 0, ca.getWidth(), ca.getHeight());
+        Rect rb = new Rect(0, 0, cb.getWidth(), cb.getHeight());
+        root.offsetDescendantRectToMyCoords(ca, ra);
+        root.offsetDescendantRectToMyCoords(cb, rb);
+        return new int[]{ra.left, ca.getWidth(), ca.getHeight(), Math.max(0, rb.left - ra.right)};
     }
 
     private void setUpWeather() {
@@ -662,7 +678,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     protected void onResume() {
         super.onResume();
         refreshWeather(false);
-        if (watchNext != null) watchNext.refresh();
+        if (watchNext != null) {
+            watchNext.onHomeResumed();
+            watchNext.refresh();
+        }
         handler.removeCallbacks(weatherTick);
         handler.postDelayed(weatherTick, Weather.STALE_MS);
         // A festival that started or ended while Home was in the background: rebuild with or without it.
@@ -780,6 +799,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     protected void onPause() {
         super.onPause();
         handler.removeCallbacks(weatherTick);
+        if (watchNext != null) watchNext.stopPreview();   // free the tuner for the app being opened
         endReorder();   // Home or another app while reordering keeps the order so far
         wallpaperPlayer.stop();
         stopAmbientAnimation();
@@ -858,6 +878,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
      */
     @Override
     public boolean dispatchKeyEvent(KeyEvent event) {
+        // Any key on Home: a channel card may now start its live preview (WatchNextRow).
+        if (watchNext != null && event.getAction() == KeyEvent.ACTION_DOWN) watchNext.onUserKey();
         if (handleSettingsKey(event)) return true;
         if (!reordering) return super.dispatchKeyEvent(event);
         if (dockEditing) return dispatchDockEdit(event);
@@ -1231,7 +1253,9 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     private void showHero(int position, float dockTopInRoot) {
         String label = adapter.labelAt(position);
         int color = adapter.ambientColorAt(position);
-        float y = dockTopInRoot - 14 * density - 26 * density - hero.getHeight();
+        // Continue watching may swap the name for its row, so switch it first and measure the new height.
+        if (watchNext != null) watchNext.showFor(adapter.packageAt(position));
+        float y = dockTopInRoot - 14 * density - 26 * density - heroHeight();
         boolean changed = !label.contentEquals(heroName.getText());
         if (cinematic) showHeroArt(position);
 
@@ -1504,7 +1528,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }).start();
     }
 
+    /** The shelf's height as it will be laid out, also right after its content changed. */
+    private int heroHeight() {
+        int w = hero.getWidth() > 0 ? hero.getWidth() : root.getWidth();
+        hero.measure(View.MeasureSpec.makeMeasureSpec(w, View.MeasureSpec.EXACTLY),
+                View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+        return hero.getMeasuredHeight();
+    }
+
     private void hideHero() {
+        if (watchNext != null) watchNext.showFor(null);
         if (!heroShown) return;
         stopAmbientAnimation();
         hero.animate().cancel();

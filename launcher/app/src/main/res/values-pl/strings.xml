@@ -87,6 +87,9 @@
     <string name="greeting_with_name">%1$s, %2$s</string>
     <string name="last_opened">Ostatnio otwarte %1$s</string>
     <string name="watch_next">Oglądaj dalej</string>
+    <string name="live_channels">Kanały</string>
+    <string name="live_now">Teraz: %1$s</string>
+    <string name="folder_default">Pozostałe</string>
     <string name="watch_next_episode">S%1$s · Odc. %2$s</string>
     <!-- Pogoda w nagłówku (Weather). -->
     <string name="wx_clear">Bezchmurnie</string>

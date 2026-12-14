@@ -173,6 +173,92 @@ final class Config {
         return json == null ? 100 : integer(json, "ui_scale", 100, 50, 150);
     }
 
+    /** A folder tile on Home (config.json "folder_apps", "folder_label"): the listed apps leave the grid for it. */
+    static final class Folder {
+        final String label;
+        final List<String> apps;
+
+        Folder(String label, List<String> apps) {
+            this.label = label;
+            this.apps = Collections.unmodifiableList(apps);
+        }
+    }
+
+    /** The folder from config.json, or null when "folder_apps" is missing or empty. */
+    static Folder folder(Context ctx) {
+        File dir = dir(ctx);
+        JSONObject json = read(dir != null ? new File(dir, FILE_NAME) : null);
+        if (json == null) return null;
+        List<String> apps = new ArrayList<>();
+        for (String p : stringList(json, "folder_apps", Collections.emptyList())) {
+            String pkg = p.trim();
+            if (!pkg.isEmpty() && !apps.contains(pkg) && apps.size() < 32) apps.add(pkg);
+        }
+        if (apps.isEmpty()) return null;
+        String label = string(json, "folder_label", "");
+        if (label.isEmpty()) label = ctx.getString(R.string.folder_default);
+        return new Folder(label.length() > 30 ? label.substring(0, 30) : label, apps);
+    }
+
+    /**
+     * Apps whose Continue watching artwork may come from any HTTPS host (config.json "artwork_apps"), on top of
+     * Net's fixed artwork hosts. Empty when unset.
+     */
+    static java.util.Set<String> artworkApps(Context ctx) {
+        File dir = dir(ctx);
+        JSONObject json = read(dir != null ? new File(dir, FILE_NAME) : null);
+        java.util.Set<String> apps = new java.util.HashSet<>();
+        if (json == null) return apps;
+        for (String p : stringList(json, "artwork_apps", Collections.emptyList())) {
+            if (!p.trim().isEmpty() && apps.size() < 32) apps.add(p.trim());
+        }
+        return apps;
+    }
+
+    /** Channel names for the Live TV tile's shelf (config.json "live_tv_channels"); empty when unset. */
+    static List<String> liveTvChannels(Context ctx) {
+        File dir = dir(ctx);
+        JSONObject json = read(dir != null ? new File(dir, FILE_NAME) : null);
+        List<String> names = new ArrayList<>();
+        if (json == null) return names;
+        for (String n : stringList(json, "live_tv_channels", Collections.emptyList())) {
+            if (!n.trim().isEmpty() && names.size() < 20) names.add(n.trim());
+        }
+        return names;
+    }
+
+    /**
+     * Station logos for those channel cards (config.json "live_tv_logos": {"TVP1": "logos/tvp1.png"}), keyed like
+     * LiveChannels.key; the tuner on most TVs stores none. A value is a file in the launcher's folder (pushed with
+     * adb, read offline) or an https:// URL.
+     */
+    static Map<String, String> liveTvLogos(Context ctx) {
+        File dir = dir(ctx);
+        JSONObject json = read(dir != null ? new File(dir, FILE_NAME) : null);
+        Map<String, String> logos = new HashMap<>();
+        JSONObject o = json == null ? null : json.optJSONObject("live_tv_logos");
+        if (o == null) return logos;
+        java.util.Iterator<String> it = o.keys();
+        while (it.hasNext() && logos.size() < 40) {
+            String name = it.next();
+            String value = o.optString(name, "").trim();
+            if (value.startsWith("https://")) {
+                logos.put(LiveChannels.key(name), value);
+            } else if (!value.isEmpty() && dir != null && !value.contains("..")) {
+                File f = new File(dir, value);
+                if (f.isFile()) logos.put(LiveChannels.key(name), android.net.Uri.fromFile(f).toString());
+            }
+        }
+        return logos;
+    }
+
+    /** The dock app whose shelf shows those channels (config.json "live_tv_app"), Xiaomi's Live TV by default. */
+    static String liveTvApp(Context ctx) {
+        File dir = dir(ctx);
+        JSONObject json = read(dir != null ? new File(dir, FILE_NAME) : null);
+        return json == null ? "com.mitv.livetv" : string(json, "live_tv_app", "com.mitv.livetv");
+    }
+
     /** Header weather place from config.json ("weather_lat", "weather_lon", "weather_label"); null when unset. */
     static Weather.Place weatherPlace(Context ctx) {
         File dir = dir(ctx);

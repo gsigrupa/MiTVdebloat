@@ -28,8 +28,18 @@ final class WatchNext {
         final String intentUri;
         final long durationMs;
         final long positionMs;
+        /** Live TV channels only: the TV input that plays the channel, for the live preview. */
+        final String inputId;
+        final android.net.Uri channelUri;
 
         Item(String pkg, String title, String subtitle, String image, String intentUri, long durationMs, long positionMs) {
+            this(pkg, title, subtitle, image, intentUri, durationMs, positionMs, null, null);
+        }
+
+        Item(String pkg, String title, String subtitle, String image, String intentUri, long durationMs, long positionMs,
+             String inputId, android.net.Uri channelUri) {
+            this.inputId = inputId;
+            this.channelUri = channelUri;
             this.pkg = pkg;
             this.title = title;
             this.subtitle = subtitle;
@@ -87,7 +97,7 @@ final class WatchNext {
                 } else {
                     subtitle = episode == null ? "" : episode;
                 }
-                String image = !TextUtils.isEmpty(c.getString(5)) ? c.getString(5) : c.getString(6);
+                String image = fillTemplate(!TextUtils.isEmpty(c.getString(5)) ? c.getString(5) : c.getString(6));
                 items.add(new Item(pkg, title, subtitle, image, intentUri,
                         c.isNull(8) ? 0 : c.getLong(8), c.isNull(9) ? 0 : c.getLong(9)));
             }
@@ -95,7 +105,20 @@ final class WatchNext {
             Log.w(TAG, "watch next: " + e.getMessage());
             return Collections.emptyList();
         }
+        java.util.Map<String, Integer> perApp = new java.util.TreeMap<>();
+        for (Item it : items) perApp.merge(it.pkg, 1, Integer::sum);
+        Log.i(TAG, "watch next: " + items.size() + " entries " + perApp);
         return items;
+    }
+
+    /**
+     * Some apps (CANAL+) store an image URL template with the size left open, e.g. ".../{resolutionXY}/...", which
+     * their CDN answers with 404. Fill it in with the size the row and the backdrop decode at.
+     */
+    static String fillTemplate(String uri) {
+        if (uri == null) return null;
+        return uri.replace("{resolutionXY}", "960x540").replace("%7BresolutionXY%7D", "960x540")
+                .replace("{imageQualityPercentage}", "80").replace("%7BimageQualityPercentage%7D", "80");
     }
 
     /** The app's own deep link, kept inside that app; its launch intent when the link is unusable. */

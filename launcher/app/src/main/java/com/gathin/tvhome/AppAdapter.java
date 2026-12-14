@@ -196,6 +196,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
     /** Tile names and bundled banners that replace the app's own (config.xml, app_labels and app_banners). */
     private final Map<String, String> appLabels, appBanners;
     private final List<Entry> items = new ArrayList<>();
+    /** config.json folder_apps: one tile (FolderActivity) in place of these apps; null when unset. */
+    private final Config.Folder folder;
 
     AppAdapter(Context ctx, TileListener listener, int dockSize, Config cfg) {
         this.ctx = ctx;
@@ -204,6 +206,8 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
         this.favourites = cfg.dockApps;
         this.fillDock = cfg.fillDock;
         this.hidden = new HashSet<>(cfg.hiddenApps);
+        this.folder = Config.folder(ctx);
+        if (folder != null) hidden.addAll(folder.apps);   // they live in the folder tile, not the grid
         this.animations = cfg.animations;
         this.advancedEffects = cfg.animations && cfg.advancedEffects;
         this.showHomeSettings = cfg.showHomeSettingsShortcut;
@@ -270,6 +274,18 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
                 fresh.add(new Entry(label, component, banner, icon));
             }
         }
+        String folderKey = null;
+        if (folder != null) {
+            boolean any = false;
+            for (String p : folder.apps) {
+                if (pm.getLeanbackLaunchIntentForPackage(p) != null || pm.getLaunchIntentForPackage(p) != null) any = true;
+            }
+            if (any) {
+                ComponentName fc = new ComponentName(ctx, FolderActivity.class);
+                folderKey = fc.flattenToShortString();
+                fresh.add(new Entry(Entry.APP, folder.label, fc, null, ctx.getDrawable(R.drawable.ic_folder), null, 0));
+            }
+        }
         Collections.sort(fresh, (a, b) -> {
             // The owner's own order first; tiles it does not know (new installs) follow by the rule below.
             int saved = Order.compare(savedRanks, a.component.flattenToShortString(), b.component.flattenToShortString());
@@ -285,6 +301,21 @@ public class AppAdapter extends RecyclerView.Adapter<RecyclerView.ViewHolder> {
             if (ca != cb) return ca ? -1 : 1;
             return a.label.compareToIgnoreCase(b.label);
         });
+        // Until the owner reorders them by hand: the TV's Settings tile goes last and the folder right before it.
+        Entry settingsTile = null, folderTile = null;
+        for (Entry e : fresh) {
+            String k = e.component.flattenToShortString();
+            if ("com.android.tv.settings".equals(e.pkg) && !favourites.contains(e.pkg) && !savedRanks.containsKey(k)) settingsTile = e;
+            if (k.equals(folderKey) && !savedRanks.containsKey(k)) folderTile = e;
+        }
+        if (folderTile != null) {
+            fresh.remove(folderTile);
+            fresh.add(folderTile);
+        }
+        if (settingsTile != null) {
+            fresh.remove(settingsTile);
+            fresh.add(settingsTile);
+        }
         // Retain the optional Default-home tile until dependent tile-ordering work is merged.
         if (showHomeSettings
                 && pm.resolveActivity(new Intent(Settings.ACTION_HOME_SETTINGS), 0) != null) {

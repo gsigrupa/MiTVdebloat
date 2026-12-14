@@ -37,6 +37,7 @@ final class Net {
             ".nflxso.net",                       // Netflix
             "images-eu.ssl-images-amazon.com",   // Prime Video
             "disney.images.edge.bamgrid.com",    // Disney+
+            "thumb.canalplus.pro",               // CANAL+
             "i.ytimg.com"                        // YouTube
     );
 
@@ -52,9 +53,12 @@ final class Net {
         return new String(fetch(address, DATA_HOSTS, maxBytes), StandardCharsets.UTF_8);
     }
 
-    /** GET an image from an artwork host, at most {@code maxBytes}. */
-    static byte[] image(String address, int maxBytes) throws IOException {
-        return fetch(address, IMAGE_HOSTS, maxBytes);
+    /**
+     * GET an image, at most {@code maxBytes}: from an artwork host, or from any HTTPS host when {@code anyHost}
+     * (the entry came from an app the owner listed in config.json artwork_apps).
+     */
+    static byte[] image(String address, int maxBytes, boolean anyHost) throws IOException {
+        return fetch(address, anyHost ? null : IMAGE_HOSTS, maxBytes);
     }
 
     private static boolean matches(Set<String> allowed, String host) {
@@ -68,7 +72,7 @@ final class Net {
 
     private static byte[] fetch(String address, Set<String> allowed, int maxBytes) throws IOException {
         URL url = new URL(address);
-        if (!"https".equals(url.getProtocol()) || !matches(allowed, url.getHost())) {
+        if (!"https".equals(url.getProtocol()) || (allowed != null && !matches(allowed, url.getHost()))) {
             Log.i(TAG, "net: host not allowed: " + url.getProtocol() + "://" + url.getHost());
             throw new IOException("host not allowed: " + url.getHost());
         }
@@ -80,7 +84,7 @@ final class Net {
         c.setRequestProperty("User-Agent", "CleanYourTV");
         try {
             int code = c.getResponseCode();
-            if (code != 200) throw new IOException("HTTP " + code);
+            if (code != 200) throw new IOException("HTTP " + code + " " + url.getPath());
             try (InputStream in = c.getInputStream()) {
                 ByteArrayOutputStream out = new ByteArrayOutputStream();
                 byte[] buf = new byte[8192];

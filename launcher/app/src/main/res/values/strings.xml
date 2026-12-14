@@ -108,6 +108,9 @@
          last opened, e.g. "5 minutes ago" or "yesterday, 9:40 pm". -->
     <string name="last_opened">Last opened %1$s</string>
     <string name="watch_next">Continue watching</string>
+    <string name="live_channels">Channels</string>
+    <string name="live_now">Now: %1$s</string>
+    <string name="folder_default">More</string>
     <string name="watch_next_episode">S%1$s · E%2$s</string>
     <!-- Header weather (Weather). -->
     <string name="wx_clear">Clear</string>

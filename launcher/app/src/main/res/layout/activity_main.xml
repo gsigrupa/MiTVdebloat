@@ -23,6 +23,25 @@
         android:visibility="gone"
         android:importantForAccessibility="no" />
 
+    <!-- Continue watching backdrop (WatchNextRow): the focused app's latest title, sharp, over the wallpaper
+         and under the app-coloured glow and the scrim. -->
+    <ImageView
+        android:id="@+id/titleArt"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:scaleType="centerCrop"
+        android:alpha="0"
+        android:foreground="@drawable/title_art_scrim"
+        android:importantForAccessibility="no" />
+
+    <!-- Live TV shelf: a muted live picture of the focused channel card (WatchNextRow), on the backdrop. -->
+    <android.media.tv.TvView
+        android:id="@+id/livePreview"
+        android:layout_width="match_parent"
+        android:layout_height="match_parent"
+        android:visibility="gone"
+        android:importantForAccessibility="no" />
+
     <!-- Ambient glow in the colour of the focused dock app. -->
     <View
         android:id="@+id/ambient"
@@ -106,11 +125,21 @@
     <!-- Top shelf: the focused dock app's name, positioned above the dock in code. -->
     <LinearLayout
         android:id="@+id/hero"
-        android:layout_width="wrap_content"
+        android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:layout_marginStart="68dp"
+        android:layout_marginEnd="56dp"
         android:orientation="vertical"
+        android:clipChildren="false"
+        android:clipToPadding="false"
         android:alpha="0">
+
+        <!-- The app's name, "Last opened" and the dots; Continue watching replaces them when it has entries. -->
+        <LinearLayout
+            android:id="@+id/heroTexts"
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:orientation="vertical">
 
         <TextView
             android:id="@+id/heroName"
@@ -144,6 +173,50 @@
             android:layout_marginTop="16dp"
             android:orientation="horizontal"
             android:visibility="gone" />
+        </LinearLayout>
+
+        <!-- Continue watching for the focused dock app (WatchNextRow). -->
+        <LinearLayout
+            android:id="@+id/watchNextBlock"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:clipChildren="false"
+            android:clipToPadding="false"
+            android:visibility="gone">
+
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:text="@string/watch_next"
+                android:textColor="#B3FFFFFF"
+                android:textSize="15sp"
+                android:fontFamily="@font/outfit_medium"
+                android:letterSpacing="0.22"
+                android:textAllCaps="true" />
+
+            <HorizontalScrollView
+                android:id="@+id/watchNextScroll"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:scrollbars="none"
+                android:overScrollMode="never"
+                android:clipChildren="false"
+                android:clipToPadding="false">
+
+                <LinearLayout
+                    android:id="@+id/watchNextStrip"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:orientation="horizontal"
+                    android:paddingTop="10dp"
+                    android:paddingBottom="10dp"
+                    android:paddingEnd="24dp"
+                    android:clipChildren="false"
+                    android:clipToPadding="false" />
+            </HorizontalScrollView>
+        </LinearLayout>
     </LinearLayout>
 
     <LinearLayout
@@ -302,52 +375,6 @@
                         android:fontFamily="@font/outfit_regular"
                         android:letterSpacing="0.14"
                         android:textAllCaps="true" />
-                </LinearLayout>
-
-                <!-- Continue watching (WatchNextRow); hidden while the system list is empty. -->
-                <LinearLayout
-                    android:id="@+id/watchNextBlock"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="22dp"
-                    android:orientation="vertical"
-                    android:clipChildren="false"
-                    android:clipToPadding="false"
-                    android:visibility="gone">
-
-                    <TextView
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:text="@string/watch_next"
-                        android:textColor="#8CFFFFFF"
-                        android:textSize="12sp"
-                        android:fontFamily="@font/outfit_medium"
-                        android:letterSpacing="0.22"
-                        android:textAllCaps="true" />
-
-                    <HorizontalScrollView
-                        android:id="@+id/watchNextScroll"
-                        android:layout_width="match_parent"
-                        android:layout_height="wrap_content"
-                        android:layout_marginTop="4dp"
-                        android:scrollbars="none"
-                        android:overScrollMode="never"
-                        android:clipChildren="false"
-                        android:clipToPadding="false">
-
-                        <LinearLayout
-                            android:id="@+id/watchNextStrip"
-                            android:layout_width="wrap_content"
-                            android:layout_height="wrap_content"
-                            android:orientation="horizontal"
-                            android:paddingStart="4dp"
-                            android:paddingTop="8dp"
-                            android:paddingBottom="8dp"
-                            android:paddingEnd="24dp"
-                            android:clipChildren="false"
-                            android:clipToPadding="false" />
-                    </HorizontalScrollView>
                 </LinearLayout>
 
             </LinearLayout>
