@@ -85,4 +85,17 @@
         <item quantity="other">%1$d aplikacji</item>
     </plurals>
     <string name="greeting_with_name">%1$s, %2$s</string>
+    <string name="last_opened">Ostatnio otwarte %1$s</string>
+    <string name="watch_next">Oglądaj dalej</string>
+    <string name="watch_next_episode">S%1$s · Odc. %2$s</string>
+    <!-- Pogoda w nagłówku (Weather). -->
+    <string name="wx_clear">Bezchmurnie</string>
+    <string name="wx_mostly_clear">Przeważnie bezchmurnie</string>
+    <string name="wx_partly_cloudy">Częściowe zachmurzenie</string>
+    <string name="wx_overcast">Pochmurno</string>
+    <string name="wx_fog">Mgła</string>
+    <string name="wx_drizzle">Mżawka</string>
+    <string name="wx_rain">Deszcz</string>
+    <string name="wx_snow">Śnieg</string>
+    <string name="wx_storm">Burza</string>
 </resources>

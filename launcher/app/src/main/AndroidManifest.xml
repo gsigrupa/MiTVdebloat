@@ -7,6 +7,12 @@
     <uses-feature android:name="android.hardware.wifi" android:required="false" />
     <uses-feature android:name="android.hardware.location.gps" android:required="false" />
 
+    <!-- Weather in the header (Weather, Open-Meteo). Every connection goes through Net, which allows
+         HTTPS to a fixed list of hosts only. -->
+    <uses-permission android:name="android.permission.INTERNET" />
+    <!-- Continue watching (WatchNext): the system list that streaming apps write to. Read only. -->
+    <uses-permission android:name="android.permission.READ_TV_LISTINGS" />
+    <uses-permission android:name="com.android.providers.tv.permission.READ_EPG_DATA" />
     <uses-permission android:name="android.permission.ACCESS_NETWORK_STATE" />
     <uses-permission android:name="android.permission.ACCESS_WIFI_STATE" />
     <!-- Needed since Android 10 to read the Wi-Fi network name for the network pill. Never requested at

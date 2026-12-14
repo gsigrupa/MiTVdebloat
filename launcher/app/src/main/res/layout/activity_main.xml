@@ -264,6 +264,92 @@
                             android:textAllCaps="true" />
                     </LinearLayout>
 
+                <!-- Weather (config.json weather_lat / weather_lon); hidden until a reading arrives. -->
+                <LinearLayout
+                    android:id="@+id/weatherRow"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="4dp"
+                    android:layout_marginTop="14dp"
+                    android:orientation="horizontal"
+                    android:gravity="center_vertical"
+                    android:visibility="gone">
+
+                    <ImageView
+                        android:id="@+id/weatherIcon"
+                        android:layout_width="30dp"
+                        android:layout_height="30dp"
+                        android:importantForAccessibility="no" />
+
+                    <TextView
+                        android:id="@+id/weatherTemp"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="10dp"
+                        android:textColor="#FFFFFFFF"
+                        android:textSize="28sp"
+                        android:fontFamily="@font/outfit_light"
+                        android:includeFontPadding="false" />
+
+                    <TextView
+                        android:id="@+id/weatherText"
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="12dp"
+                        android:singleLine="true"
+                        android:textColor="#A6FFFFFF"
+                        android:textSize="13sp"
+                        android:fontFamily="@font/outfit_regular"
+                        android:letterSpacing="0.14"
+                        android:textAllCaps="true" />
+                </LinearLayout>
+
+                <!-- Continue watching (WatchNextRow); hidden while the system list is empty. -->
+                <LinearLayout
+                    android:id="@+id/watchNextBlock"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="22dp"
+                    android:orientation="vertical"
+                    android:clipChildren="false"
+                    android:clipToPadding="false"
+                    android:visibility="gone">
+
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="4dp"
+                        android:text="@string/watch_next"
+                        android:textColor="#8CFFFFFF"
+                        android:textSize="12sp"
+                        android:fontFamily="@font/outfit_medium"
+                        android:letterSpacing="0.22"
+                        android:textAllCaps="true" />
+
+                    <HorizontalScrollView
+                        android:id="@+id/watchNextScroll"
+                        android:layout_width="match_parent"
+                        android:layout_height="wrap_content"
+                        android:layout_marginTop="4dp"
+                        android:scrollbars="none"
+                        android:overScrollMode="never"
+                        android:clipChildren="false"
+                        android:clipToPadding="false">
+
+                        <LinearLayout
+                            android:id="@+id/watchNextStrip"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:orientation="horizontal"
+                            android:paddingStart="4dp"
+                            android:paddingTop="8dp"
+                            android:paddingBottom="8dp"
+                            android:paddingEnd="24dp"
+                            android:clipChildren="false"
+                            android:clipToPadding="false" />
+                    </HorizontalScrollView>
+                </LinearLayout>
+
             </LinearLayout>
 
             <!-- Shown only when show_stats is on. Outside leftBlock, so the top buttons stay level with the clock

@@ -268,6 +268,73 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
     };
 
+    // ---- header weather (Weather, Net) ---------------------------------------------------------------
+
+    private Weather.Place weatherPlace;
+    private View weatherRow;
+    private android.widget.ImageView weatherIcon;
+    private TextView weatherTemp;
+    private TextView weatherText;
+    private volatile boolean weatherInFlight;
+
+    private final Runnable weatherTick = new Runnable() {
+        @Override
+        public void run() {
+            refreshWeather(true);
+            handler.postDelayed(this, Weather.STALE_MS);
+        }
+    };
+
+    private WatchNextRow watchNext;
+
+    private void setUpWatchNext() {
+        View block = findViewById(R.id.watchNextBlock);
+        if (block == null) return;
+        watchNext = new WatchNextRow(this, block, findViewById(R.id.watchNextScroll),
+                findViewById(R.id.watchNextStrip), () -> focusTile(lastFocused % COLUMNS));
+    }
+
+    private void setUpWeather() {
+        weatherPlace = Config.weatherPlace(this);
+        weatherRow = findViewById(R.id.weatherRow);
+        weatherIcon = findViewById(R.id.weatherIcon);
+        weatherTemp = findViewById(R.id.weatherTemp);
+        weatherText = findViewById(R.id.weatherText);
+        if (weatherPlace == null || weatherRow == null) return;
+        Weather.Now cached = Weather.load(this);
+        if (cached != null) showWeather(cached);
+    }
+
+    private void showWeather(Weather.Now n) {
+        weatherIcon.setImageResource(Weather.icon(n));
+        weatherTemp.setText(n.tempC + "°");
+        String what = getString(Weather.description(n.code));
+        weatherText.setText(weatherPlace.label.isEmpty() ? what : what + "  ·  " + weatherPlace.label);
+        weatherRow.setVisibility(View.VISIBLE);
+    }
+
+    /** Fetches in the background when the reading is stale, or always when {@code force}. */
+    private void refreshWeather(boolean force) {
+        if (weatherPlace == null || weatherRow == null || weatherInFlight) return;
+        Weather.Now cached = Weather.load(this);
+        if (!force && cached != null && !cached.stale()) return;
+        weatherInFlight = true;
+        final Weather.Place place = weatherPlace;
+        new Thread(() -> {
+            try {
+                Weather.Now n = Weather.fetch(place);
+                Weather.save(this, n);
+                runOnUiThread(() -> {
+                    if (!isDestroyed()) showWeather(n);
+                });
+            } catch (Exception e) {
+                android.util.Log.w("CleanYourTV", "weather: " + e.getMessage());
+            } finally {
+                weatherInFlight = false;
+            }
+        }, "weather").start();
+    }
+
     /** config.json "ui_scale": scales the whole home screen (dp and sp) by changing its density only. */
     @Override
     protected void attachBaseContext(Context base) {
@@ -286,6 +353,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
         density = getResources().getDisplayMetrics().density;
+        setUpWeather();
+        setUpWatchNext();
         // config.xml, overlaid by config.json from a pushed theme (see Config and tools/theme.sh).
         Config cfg = Config.load(this);
         settingsKeycodes = cfg.settingsKeycodes;
@@ -507,7 +576,8 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
             if (event.getAction() != KeyEvent.ACTION_DOWN) return false;
             if (keyCode == KeyEvent.KEYCODE_DPAD_UP) return true;
             if (keyCode == KeyEvent.KEYCODE_DPAD_DOWN) {
-                // Back to the dock tile Up came from, not wherever the focus finder lands.
+                // Continue watching first when it is showing, else back to the dock tile Up came from.
+                if (watchNext != null && watchNext.focusFirst()) return true;
                 focusTile(lastFocused % COLUMNS);
                 return true;
             }
@@ -591,6 +661,10 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onResume() {
         super.onResume();
+        refreshWeather(false);
+        if (watchNext != null) watchNext.refresh();
+        handler.removeCallbacks(weatherTick);
+        handler.postDelayed(weatherTick, Weather.STALE_MS);
         // A festival that started or ended while Home was in the background: rebuild with or without it.
         if (festive != festival.active(LocalDate.now())) {
             recreate();
@@ -705,6 +779,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onPause() {
         super.onPause();
+        handler.removeCallbacks(weatherTick);
         endReorder();   // Home or another app while reordering keeps the order so far
         wallpaperPlayer.stop();
         stopAmbientAnimation();
@@ -740,6 +815,7 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
     @Override
     protected void onDestroy() {
         super.onDestroy();
+        if (watchNext != null) watchNext.shutdown();
         wallpaperPlayer.close();
         ConnectivityManager cm = getSystemService(ConnectivityManager.class);
         TvInputManager tim = (TvInputManager) getSystemService(TV_INPUT_SERVICE);

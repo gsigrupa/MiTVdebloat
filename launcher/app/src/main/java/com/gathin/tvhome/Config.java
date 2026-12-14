@@ -173,6 +173,19 @@ final class Config {
         return json == null ? 100 : integer(json, "ui_scale", 100, 50, 150);
     }
 
+    /** Header weather place from config.json ("weather_lat", "weather_lon", "weather_label"); null when unset. */
+    static Weather.Place weatherPlace(Context ctx) {
+        File dir = dir(ctx);
+        JSONObject json = read(dir != null ? new File(dir, FILE_NAME) : null);
+        if (json == null || !(json.opt("weather_lat") instanceof Number) || !(json.opt("weather_lon") instanceof Number)) {
+            return null;
+        }
+        double lat = json.optDouble("weather_lat"), lon = json.optDouble("weather_lon");
+        if (Math.abs(lat) > 90 || Math.abs(lon) > 180) return null;
+        String label = string(json, "weather_label", "");
+        return new Weather.Place(lat, lon, label.length() > 40 ? label.substring(0, 40) : label);
+    }
+
     static Config load(Context ctx) {
         Resources res = ctx.getResources();
         List<String> dock = new ArrayList<>(Arrays.asList(res.getStringArray(R.array.dock_apps)));
