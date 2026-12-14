@@ -368,6 +368,15 @@ final class WatchNextRow {
         int gap = g != null ? g[3] : dp(14);
         int w = g != null ? 2 * g[1] + gap : dp(208);
         int h = Math.round(w * 9f / 16f);
+        // Big tiles (few columns, a large ui_scale) can make two-tile cards taller than the room between the
+        // header and the dock: shrink them, still 16:9, so the shelf never covers the clock and the weather.
+        if (g != null && g.length > 4 && g[4] != Integer.MAX_VALUE) {
+            int maxH = g[4] - shelfChrome();
+            if (maxH > dp(40) && h > maxH) {
+                h = maxH;
+                w = Math.round(h * 16f / 9f);
+            }
+        }
         float radius = g != null ? AppAdapter.cornerRadius(g[1], density) : dp(10);
         FrameLayout card = new FrameLayout(activity);
         LinearLayout.LayoutParams lp = new LinearLayout.LayoutParams(w, h);
@@ -473,6 +482,17 @@ final class WatchNextRow {
             return false;
         });
         return card;
+    }
+
+    /** The shelf's height around the cards: its title line and the strip's padding, as laid out. */
+    private int shelfChrome() {
+        int t = 0;
+        if (title != null) {
+            title.measure(View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED),
+                    View.MeasureSpec.makeMeasureSpec(0, View.MeasureSpec.UNSPECIFIED));
+            t = title.getMeasuredHeight();
+        }
+        return t + strip.getPaddingTop() + strip.getPaddingBottom() + dp(4);
     }
 
     private TextView text(String s, float sp, int color, int font) {

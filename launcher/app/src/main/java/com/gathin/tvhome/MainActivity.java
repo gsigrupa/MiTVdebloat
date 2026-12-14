@@ -307,7 +307,16 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         Rect rb = new Rect(0, 0, cb.getWidth(), cb.getHeight());
         root.offsetDescendantRectToMyCoords(ca, ra);
         root.offsetDescendantRectToMyCoords(cb, rb);
-        return new int[]{ra.left, ca.getWidth(), ca.getHeight(), Math.max(0, rb.left - ra.right)};
+        // Room for the shelf: from under the header (clock, date, weather) down to where the shelf must end above
+        // the dock (showHero leaves 14dp + 26dp there).
+        View header = findViewById(R.id.leftBlock);
+        int room = Integer.MAX_VALUE;
+        if (header != null && header.getHeight() > 0) {
+            Rect rh = new Rect(0, 0, header.getWidth(), header.getHeight());
+            root.offsetDescendantRectToMyCoords(header, rh);
+            room = ra.top - (int) (40 * density) - rh.bottom - (int) (16 * density);
+        }
+        return new int[]{ra.left, ca.getWidth(), ca.getHeight(), Math.max(0, rb.left - ra.right), room};
     }
 
     private void setUpWeather() {

@@ -266,7 +266,7 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="horizontal"
-                    android:baselineAligned="true">
+                    android:baselineAligned="false">
 
                     <TextClock
                         android:id="@+id/clock"
@@ -294,14 +294,18 @@
                         android:fontFamily="@font/outfit_medium"
                         android:letterSpacing="0.08"
                         android:textAllCaps="true" />
-                </LinearLayout>
 
-                <!-- The date sits under the clock. -->
+                    <!-- Date and weather beside the clock, not under it: a low header leaves the shelf its room. -->
                     <LinearLayout
-                        android:layout_width="match_parent"
+                        android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="4dp"
-                        android:layout_marginTop="6dp"
+                        android:layout_gravity="center_vertical"
+                        android:layout_marginStart="28dp"
+                        android:orientation="vertical">
+
+                    <LinearLayout
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
                         android:orientation="vertical">
 
                         <!-- Shamsi date ("27 Mehr 1405"), shown when shamsi_date is on. -->
@@ -322,7 +326,7 @@
                         <TextClock
                             android:id="@+id/date"
                             android:gravity="left"
-                            android:layout_width="match_parent"
+                            android:layout_width="wrap_content"
                             android:layout_height="wrap_content"
                             android:singleLine="@bool/date_single_line"
                             android:maxLines="2"
@@ -337,45 +341,47 @@
                             android:textAllCaps="true" />
                     </LinearLayout>
 
-                <!-- Weather (config.json weather_lat / weather_lon); hidden until a reading arrives. -->
-                <LinearLayout
-                    android:id="@+id/weatherRow"
-                    android:layout_width="wrap_content"
-                    android:layout_height="wrap_content"
-                    android:layout_marginStart="4dp"
-                    android:layout_marginTop="14dp"
-                    android:orientation="horizontal"
-                    android:gravity="center_vertical"
-                    android:visibility="gone">
-
-                    <ImageView
-                        android:id="@+id/weatherIcon"
-                        android:layout_width="30dp"
-                        android:layout_height="30dp"
-                        android:importantForAccessibility="no" />
-
-                    <TextView
-                        android:id="@+id/weatherTemp"
+                    <!-- Weather (config.json weather_lat / weather_lon); hidden until a reading arrives. -->
+                    <LinearLayout
+                        android:id="@+id/weatherRow"
                         android:layout_width="wrap_content"
                         android:layout_height="wrap_content"
-                        android:layout_marginStart="10dp"
-                        android:textColor="#FFFFFFFF"
-                        android:textSize="28sp"
-                        android:fontFamily="@font/outfit_light"
-                        android:includeFontPadding="false" />
+                        android:layout_marginTop="10dp"
+                        android:orientation="horizontal"
+                        android:gravity="center_vertical"
+                        android:visibility="gone">
 
-                    <TextView
-                        android:id="@+id/weatherText"
-                        android:layout_width="wrap_content"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="12dp"
-                        android:singleLine="true"
-                        android:textColor="#A6FFFFFF"
-                        android:textSize="13sp"
-                        android:fontFamily="@font/outfit_regular"
-                        android:letterSpacing="0.14"
-                        android:textAllCaps="true" />
+                        <ImageView
+                            android:id="@+id/weatherIcon"
+                            android:layout_width="30dp"
+                            android:layout_height="30dp"
+                            android:importantForAccessibility="no" />
+
+                        <TextView
+                            android:id="@+id/weatherTemp"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="10dp"
+                            android:textColor="#FFFFFFFF"
+                            android:textSize="28sp"
+                            android:fontFamily="@font/outfit_light"
+                            android:includeFontPadding="false" />
+
+                        <TextView
+                            android:id="@+id/weatherText"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_marginStart="12dp"
+                            android:singleLine="true"
+                            android:textColor="#A6FFFFFF"
+                            android:textSize="13sp"
+                            android:fontFamily="@font/outfit_regular"
+                            android:letterSpacing="0.14"
+                            android:textAllCaps="true" />
+                    </LinearLayout>
+                    </LinearLayout>
                 </LinearLayout>
+
 
             </LinearLayout>
 
