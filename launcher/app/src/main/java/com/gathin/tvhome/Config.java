@@ -163,6 +163,16 @@ final class Config {
         return ctx.getExternalFilesDir(null);
     }
 
+    /**
+     * Home screen scale in percent from config.json ("ui_scale", 50 to 150; 100 when unset). Read on its
+     * own, before the rest of the config, because it has to be applied in attachBaseContext.
+     */
+    static int uiScale(Context ctx) {
+        File dir = dir(ctx);
+        JSONObject json = read(dir != null ? new File(dir, FILE_NAME) : null);
+        return json == null ? 100 : integer(json, "ui_scale", 100, 50, 150);
+    }
+
     static Config load(Context ctx) {
         Resources res = ctx.getResources();
         List<String> dock = new ArrayList<>(Arrays.asList(res.getStringArray(R.array.dock_apps)));

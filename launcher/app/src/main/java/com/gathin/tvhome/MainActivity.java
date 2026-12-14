@@ -268,6 +268,19 @@ public class MainActivity extends Activity implements AppAdapter.TileListener {
         }
     };
 
+    /** config.json "ui_scale": scales the whole home screen (dp and sp) by changing its density only. */
+    @Override
+    protected void attachBaseContext(Context base) {
+        int scale = Config.uiScale(base);
+        if (scale != 100) {
+            android.content.res.Configuration c =
+                    new android.content.res.Configuration(base.getResources().getConfiguration());
+            c.densityDpi = Math.max(80, Math.round(c.densityDpi * scale / 100f));
+            base = base.createConfigurationContext(c);
+        }
+        super.attachBaseContext(base);
+    }
+
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
